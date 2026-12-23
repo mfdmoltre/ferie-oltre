@@ -3449,7 +3449,7 @@ body.agenda-store-profile .nav-btn[data-page="actionplanreport"]{display:none!im
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <meta name="robots" content="noindex">
-<script src="./config.js"></script>
+<script>document.write('<script src="./config.js?t='+Date.now()+'"><\/script>')</script>
 </head>
 <body>
 <div id="toast" class="toast"></div><div id="pageLoading" role="status" aria-live="polite" aria-label="Caricamento dati in corso"><div class="page-loading-card"><span class="brand-spinner" aria-hidden="true"></span><span class="brand-wordmark">FERIE OLTRE</span></div></div><div id="globalBusy" class="global-busy" role="status" aria-label="Operazione in corso"><div class="global-busy-card"><span class="brand-spinner" aria-hidden="true"></span><strong id="globalBusyTitle">Caricamento…</strong><span id="globalBusyText">Un attimo, sto aggiornando i dati</span></div></div>
@@ -3694,7 +3694,7 @@ body.agenda-store-profile .nav-btn[data-page="actionplanreport"]{display:none!im
 <script>
 
 /* CONFIGURAZIONE: dopo il deploy di Apps Script incolla qui l'URL che termina con /exec */
-const AGENDA_API_ENDPOINT=window.FERIE_OLTRE_ENDPOINT||'INCOLLA_URL_APPS_SCRIPT_EXEC';
+const FERIE_OLTRE_CFG=String(window.FERIE_OLTRE_ENDPOINT||'').trim(),AGENDA_API_ENDPOINT=FERIE_OLTRE_CFG&&!FERIE_OLTRE_CFG.includes('INCOLLA_URL_')?FERIE_OLTRE_CFG:'INCOLLA_URL_APPS_SCRIPT_EXEC';
 const EXPECTED_BACKEND_BUILD='2026-12-23-ferie-oltre-v2';
 const STORE_CALENDAR_POLICY=Object.freeze({id:'STORE_DM_CONTEXT_OWN_SM_WRITE_V6',scope:'DM_FULL',view:'STORE_DM_ONLY_OTHER_STORES_V3',contractVersion:6,editableTrack:'SM',hideOtherStoreStoreAuthored:true,protected:true});
 class AgendaApiError extends Error{constructor(code,message,requestId){super(message||code);this.name='AgendaApiError';this.code=code;this.requestId=requestId||null}}
@@ -3775,7 +3775,7 @@ function createAgendaApi({endpoint,fetchFn=globalThis.fetch,getToken=()=>'',onSe
  };
  const remember=(action,key,value,ttl)=>{const freshUntil=Date.now()+ttl,staleUntil=freshUntil+(AGENDA_LONG_STALE_ACTIONS.has(action)?AGENDA_LONG_STALE_MS:Math.max(30000,ttl*(AGENDA_CACHE_STALE_FACTOR-1))),entry={value,freshUntil,staleUntil,domain:domainOf(action)};responseCache.set(key,entry);writePersistent(key,action,value,freshUntil,staleUntil);return value};
  async function request(action,data={}){
-  if(!endpoint||endpoint.includes('INCOLLA_URL_'))throw new AgendaApiError('API_UNAVAILABLE','Configura AGENDA_API_ENDPOINT nell\'index.html.');
+  if(!endpoint||endpoint.includes('INCOLLA_URL_'))throw new AgendaApiError('API_UNAVAILABLE',window.FERIE_OLTRE_ENDPOINT===undefined?'il file config.js non viene letto. Deve stare accanto a index.html, chiamarsi esattamente config.js e avere l\u2019indirizzo tra due apici.':'in config.js c\u2019e\u0300 ancora il testo INCOLLA_URL_APPS_SCRIPT_EXEC. Sostituiscilo con l\u2019indirizzo di Apps Script che finisce con /exec.');if(!/^http:\/\/localhost|\/exec$/.test(endpoint)&&!endpoint.startsWith('https://demo.'))throw new AgendaApiError('API_UNAVAILABLE','l\u2019indirizzo in config.js non finisce con /exec: copialo di nuovo da Apps Script.');
   const silent=!!data.__silent,force=!!data.__force,background=!!data.__background,explicitTtl=Number(data.__cacheTtl),payload={...data},sessionToken=String(getToken()||''),startedEpoch=requestEpoch;
   const assertCurrentSession=()=>{if(startedEpoch!==requestEpoch||String(getToken()||'')!==sessionToken)throw new AgendaApiError('STALE_SESSION','Richiesta della sessione precedente ignorata.')};
   delete payload.__silent;delete payload.__force;delete payload.__background;delete payload.__cacheTtl;delete payload.__timeout;delete payload.__staleRetry;if(window.AgendaAdminContext?.admin_mode){payload.admin_mode=true;payload.target_dm_id=window.AgendaAdminContext.target_dm_id;}
